@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#078b58"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Sudi Mampir"><link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png"><link rel="apple-touch-icon" href="/icons/icon-192.png"><meta name="description" content="Sudi Mampir — Sistem Kasir Multi-Cabang">
+  <meta name="theme-color" content="#078b58"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Sudi Mampir"><link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png"><link rel="apple-touch-icon" href="/icons/icon-192.png"><meta name="description" content="Sudi Mampir — Sistem Kasir Satu Toko">
   <title>Sudi Mampir</title><link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/styles.css?v=20261124-pagination-10-1">
 </head>
@@ -24,12 +24,11 @@
     <aside class="sidebar">
       <div class="brand-row"><div class="brand-mark small" id="sidebarBrandMark">SM</div><div><b>Sudi Mampir</b><small>POS & Management</small></div></div>
       <nav id="sideNav">
-        <button class="nav-item active" data-page="dashboard"><i data-lucide="layout-dashboard"></i><span>Statistik</span></button>
-        <button class="nav-item" data-page="branches" data-owner><i data-lucide="store"></i><span>Cabang</span></button>
+        <button class="nav-item active" data-page="dashboard" data-owner><i data-lucide="layout-dashboard"></i><span>Statistik</span></button>
         <button class="nav-item" data-page="users" data-owner><i data-lucide="users"></i><span>Pengguna</span></button>
-        <button class="nav-item" data-page="purchaseList" data-purchase-access><i data-lucide="clipboard-list"></i><span>Daftar Belanja</span></button>
+        <button class="nav-item" data-page="purchaseList"><i data-lucide="clipboard-list"></i><span>Daftar Belanja</span></button>
         <button class="nav-item" data-page="salesList"><i data-lucide="chart-column"></i><span>Daftar Penjualan</span></button>
-        <button class="nav-item" data-page="products"><i data-lucide="package"></i><span>Produk</span></button>
+        <button class="nav-item" data-page="products" data-owner><i data-lucide="package"></i><span>Produk</span></button>
         <button class="nav-item" data-page="menu"><i data-lucide="utensils"></i><span>Daftar Menu</span></button>
         <button class="nav-item" data-page="paymentSettings" data-owner><i data-lucide="settings-2"></i><span>Pengaturan Pembayaran & Printer</span></button>
         <button class="nav-item" data-page="whatsappGateway" data-owner><i data-lucide="message-circle"></i><span>WhatsApp Gateway</span></button>
@@ -49,9 +48,8 @@
         <button class="active" data-home><i data-lucide="house"></i><small>Home</small></button>
         <button data-page="menu"><i data-lucide="utensils"></i><small>Menu</small></button>
         <button data-page="salesList"><i data-lucide="receipt-text"></i><small>Penjualan</small></button>
-        <button data-page="purchaseList" data-purchase-access><i data-lucide="shopping-basket"></i><small>Belanja</small></button>
-        <button data-page="products"><i data-lucide="package"></i><small>Produk</small></button>
-        <button data-page="branches" data-owner><i data-lucide="store"></i><small>Cabang</small></button>
+        <button data-page="purchaseList"><i data-lucide="shopping-basket"></i><small>Belanja</small></button>
+        <button data-page="products" data-owner><i data-lucide="package"></i><small>Produk</small></button>
         <button data-page="users" data-owner><i data-lucide="users"></i><small>Pengguna</small></button>
         <button data-page="paymentSettings" data-owner><i data-lucide="settings-2"></i><small>Pengaturan</small></button>
       </div>
