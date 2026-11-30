@@ -5,9 +5,19 @@ window.addEventListener('resize',()=>updateBottomNavAlignment());
 window.addEventListener('orientationchange',()=>setTimeout(updateBottomNavAlignment,180));
 document.addEventListener('DOMContentLoaded',()=>{const cachedLogo=localStorage.getItem('sm_logo_url');if(cachedLogo)applyAppLogo(cachedLogo);});
 const $=id=>document.getElementById(id);
+// Cache memori singkat untuk halaman baca yang sering dibuka ulang. Semua aksi tulis
+// mengosongkan cache agar angka dan laporan tidak menampilkan data lama.
+const apiReadCache=new Map();
+const apiReadTtl=25000;
 const api=async(action,payload={})=>{
+  const cacheable=['dashboard','branches.list','sales.report.list','purchases.list'];
+  const isRead=cacheable.includes(action);
+  const cacheKey=isRead?action+':'+JSON.stringify(payload):'';
+  if(isRead){const hit=apiReadCache.get(cacheKey);if(hit&&Date.now()-hit.time<apiReadTtl)return hit.data;if(hit)apiReadCache.delete(cacheKey);}
   const res=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,payload:{...payload,token:state.token}})});
-  const json=await res.json();if(!json.ok)throw new Error(json.error||'Terjadi kesalahan');return json.data;
+  const json=await res.json();if(!json.ok)throw new Error(json.error||'Terjadi kesalahan');
+  if(isRead)apiReadCache.set(cacheKey,{time:Date.now(),data:json.data});else apiReadCache.clear();
+  return json.data;
 };
 function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2600)}
 function money(n){return new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n||0))}
@@ -393,14 +403,15 @@ async function renderPurchaseList(){
  $('newPurchase').onclick=()=>navigate('purchases');$('openIngredients').onclick=()=>navigate('ingredients');$('filterPurchases').onclick=loadPurchaseRows;await loadPurchaseRows();
  $('exportPurchaseXlsx').onclick=()=>exportPurchases('xlsx');$('exportPurchasePdf').onclick=()=>exportPurchases('pdf');
 }
-let currentPurchaseRows=[];let purchaseLoadVersion=0;
-async function loadPurchaseRows(){if(state.page!=='purchaseList'||!$('purchaseFrom')||!$('purchaseTo'))return;purchasePage=1;const requestVersion=++purchaseLoadVersion;const payload={from:$('purchaseFrom').value,to:$('purchaseTo').value,branch_id:$('purchaseBranch')?.value||''};const rows=await api('purchases.list',payload);if(requestVersion!==purchaseLoadVersion||state.page!=='purchaseList'||!$('purchaseReportSummary')||!$('purchaseReportTable'))return;currentPurchaseRows=rows;const total=currentPurchaseRows.reduce((a,x)=>a+Number(x.total||0),0),paid=currentPurchaseRows.reduce((a,x)=>a+Number(x.dibayar||0),0);$('purchaseReportSummary').innerHTML=`<div class="stats purchase-kpi-grid"><div class="stat"><span class="label">Total Belanja</span><strong>${money(total)}</strong></div><div class="stat"><span class="label">Uang Dibayarkan</span><strong>${money(paid)}</strong></div><div class="stat"><span class="label">Sisa Utang</span><strong>${money(total-paid)}</strong></div></div>`;
+let currentPurchaseRows=[];let currentPurchaseFlatRows=null;let purchaseLoadVersion=0;
+async function loadPurchaseRows(){if(state.page!=='purchaseList'||!$('purchaseFrom')||!$('purchaseTo'))return;purchasePage=1;const requestVersion=++purchaseLoadVersion;const payload={from:$('purchaseFrom').value,to:$('purchaseTo').value,branch_id:$('purchaseBranch')?.value||''};const rows=await api('purchases.list',payload);if(requestVersion!==purchaseLoadVersion||state.page!=='purchaseList'||!$('purchaseReportSummary')||!$('purchaseReportTable'))return;currentPurchaseRows=rows;currentPurchaseFlatRows=null;const total=currentPurchaseRows.reduce((a,x)=>a+Number(x.total||0),0),paid=currentPurchaseRows.reduce((a,x)=>a+Number(x.dibayar||0),0);$('purchaseReportSummary').innerHTML=`<div class="stats purchase-kpi-grid"><div class="stat"><span class="label">Total Belanja</span><strong>${money(total)}</strong></div><div class="stat"><span class="label">Uang Dibayarkan</span><strong>${money(paid)}</strong></div><div class="stat"><span class="label">Sisa Utang</span><strong>${money(total-paid)}</strong></div></div>`;
  renderPurchasePage();
 }
 
 let purchasePage=1,purchasePageSize=10;
 function purchaseDisplayRows(){
- return currentPurchaseRows.flatMap(h=>h.items.map(it=>({h,it})));
+ if(!currentPurchaseFlatRows)currentPurchaseFlatRows=currentPurchaseRows.flatMap(h=>h.items.map(it=>({h,it})));
+ return currentPurchaseFlatRows;
 }
 function renderPurchasePage(){
  if(!$('purchaseReportTable'))return;const all=purchaseDisplayRows();
