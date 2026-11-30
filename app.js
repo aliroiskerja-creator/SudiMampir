@@ -3,7 +3,6 @@ function refreshIcons(root=document){if(window.lucide&&typeof window.lucide.crea
 document.addEventListener('DOMContentLoaded',()=>refreshIcons());
 window.addEventListener('resize',()=>updateBottomNavAlignment());
 window.addEventListener('orientationchange',()=>setTimeout(updateBottomNavAlignment,180));
-document.addEventListener('DOMContentLoaded',()=>{const cachedLogo=localStorage.getItem('sm_logo_url');if(cachedLogo)applyAppLogo(cachedLogo);});
 const $=id=>document.getElementById(id);
 // Cache memori singkat untuk halaman baca yang sering dibuka ulang. Semua aksi tulis
 // mengosongkan cache agar angka dan laporan tidak menampilkan data lama.
@@ -23,8 +22,7 @@ function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('sho
 function money(n){return new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n||0))}
 function todayISO(){const d=new Date();const y=d.getFullYear();const m=String(d.getMonth()+1).padStart(2,'0');const day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`}
 function qrDisplayUrl(url){const s=String(url||'');const m=s.match(/[?&]id=([a-zA-Z0-9_-]+)/)||s.match(/\/d\/([a-zA-Z0-9_-]+)/);return m?'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w1000':s}
-function applyAppLogo(url){if(url)localStorage.setItem('sm_logo_url',url);const src=url?qrDisplayUrl(url):'';[['loginBrandMark','brand-mark'],['sidebarBrandMark','brand-mark small']].forEach(([id,cls])=>{const el=$(id);if(!el)return;el.className=cls;el.innerHTML=src?`<img src="${escapeHtml(src)}" alt="Logo Sudi Mampir">`:'SM'})}
-// Login bootstrap dikembalikan seperti versi sebelumnya; tidak memanggil API logo saat halaman dibuka.
+function applyAppLogo(url){const src=url?qrDisplayUrl(url):'';[['loginBrandMark','brand-mark'],['sidebarBrandMark','brand-mark small'],['mobileProfileLogo','mobile-profile-logo']].forEach(([id,cls])=>{const el=$(id);if(!el)return;el.className=cls;el.innerHTML=src?`<img src="${escapeHtml(src)}" alt="Logo Sudi Mampir">`:'SM'})}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function updateBottomNavAlignment(){
  const nav=document.getElementById('bottomNav'),track=nav?.querySelector('.bottom-nav-track');if(!nav||!track)return;
@@ -40,7 +38,7 @@ function updateBottomNavAlignment(){
  });
 }
 async function syncLoginLogo(){
- try{const data=await api('logo.get');if(data?.logo_url)applyAppLogo(data.logo_url);}catch(e){/* Logo tersimpan lokal tetap digunakan; kegagalan logo tidak mengganggu login. */}
+ try{const data=await api('logo.get');if(data?.logo_url)applyAppLogo(data.logo_url);}catch(e){/* Logo diambil dari Spreadsheet; kegagalan logo tidak mengganggu login. */}
 }
 function showApp(){ $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('userName').textContent=state.user.nama;$('userRole').textContent=state.user.role;$('avatar').textContent=(state.user.nama||'U').slice(0,1).toUpperCase();document.querySelectorAll('[data-owner]').forEach(x=>x.classList.toggle('hidden',state.user.role!=='OWNER'));document.querySelectorAll('[data-purchase-access]').forEach(x=>x.classList.toggle('hidden',state.user.role==='KASIR'));updateBottomNavAlignment();renderMobileHome();syncLoginLogo()}
 function showLogin(){ $('appView').classList.add('hidden');$('loginView').classList.remove('hidden')}
@@ -100,7 +98,6 @@ async function renderMobileHome(){
  $('content').innerHTML=`<section class="mobile-profile-card"><div class="mobile-profile-logo" id="mobileProfileLogo">SM</div><div class="mobile-profile-copy"><span>PROFIL APLIKASI</span><h2>Sudi Mampir</h2><p>Sistem Kasir & Manajemen Usaha</p><small>Selamat datang, ${escapeHtml(state.user?.nama||'Pengguna')}</small></div></section>
  <section class="mobile-home-stats" id="mobileHomeStats"><div class="mobile-mini-stat"><span><i data-lucide="shopping-cart"></i></span><small>Total Penjualan<br>(Hari Ini)</small><b>Memuat…</b></div><div class="mobile-mini-stat"><span><i data-lucide="shopping-bag"></i></span><small>Total Belanja<br>(Hari Ini)</small><b>Memuat…</b></div><div class="mobile-mini-stat"><span><i data-lucide="wallet"></i></span><small>Pendapatan Bersih<br>(Hari Ini)</small><b>Memuat…</b></div></section>
  <section class="mobile-launcher"><div class="mobile-launcher-heading"><div><span>AKSES CEPAT</span><h3>Menu Aplikasi</h3></div><small>${menuItems.length} menu tersedia</small></div><div class="mobile-launcher-grid">${menuItems.map(m=>`<button class="mobile-launcher-item" data-launch-page="${escapeHtml(m.page)}"><span class="launcher-icon"><i data-lucide="${escapeHtml(m.icon)}"></i></span><b>${escapeHtml(m.label)}</b></button>`).join('')}<button class="mobile-launcher-item mobile-launcher-logout" data-home-logout><span class="launcher-icon"><i data-lucide="log-out"></i></span><b>Keluar</b></button></div></section>`;
- const savedLogo=localStorage.getItem('sm_logo_url');if(savedLogo){$('mobileProfileLogo').innerHTML=`<img src="${escapeHtml(qrDisplayUrl(savedLogo))}" alt="Logo Sudi Mampir">`}
  document.querySelectorAll('[data-launch-page]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.launchPage)));
  document.querySelector('[data-home-logout]')?.addEventListener('click',performLogout);
  refreshIcons(document);
